@@ -1,61 +1,61 @@
-<!-- header -->
- <?php session_start();?>
+<?php
+require_once __DIR__ . '/includes/init.php';
+$pageTitle = $pageTitle ?? 'School Management System';
+$active = $active ?? '';
+$logged = is_logged_in();
+
+$nav = [
+    'home'      => ['Dashboard', '', 'home'],
+    'student'   => ['Students', 'student/', 'student'],
+    'teachers'  => ['Teachers', 'teachers/', 'teacher'],
+    'classroom' => ['Classrooms', 'classroom/', 'classroom'],
+    'staff'     => ['Staff', 'staff/', 'staff'],
+    'users'     => ['Admins', 'users/', 'users'],
+];
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <link rel="stylesheet" href="/school_managment/assets/style/bootstrap.min.css">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= e($pageTitle) ?> · School Management</title>
+  <link rel="stylesheet" href="<?= url('assets/style/bootstrap.min.css') ?>">
+  <link rel="stylesheet" href="<?= url('assets/style/app.css') ?>">
 </head>
-<body>
-    <div class="container">
-      <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="/school_managment"><?php print isset($_SESSION['userName']) ? $_SESSION['userName']:"school managment"?></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/school_managment">Home</a>
-                    </li>
-                    <?php 
-                    if(isset($_SESSION['userName'])){?>
-                                   <li class="nav-item">
-                                    <a class="nav-link" href="/school_managment/student">student</a>
-                                    </li>
-                   <?php }?>
-                    
-                  
-                    <li class="nav-item">
-                    <a class="nav-link" href="/school_managment/users">user</a>
-                    </li>
-                    <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        Auth
-                    </a>
-                    <ul class="dropdown-menu">
-                        <?php 
-                    if(!isset($_SESSION['userName'])){?>
-                        <li><a class="dropdown-item" href="/school_managment/users/login.php">Login</a></li>
-                        <li><a class="dropdown-item" href="/school_managment/users/add.php">registeration</a></li>       
-                       <?php } else {?>
-                        <li><a class="dropdown-item" href="/school_managment/users/logout.php">logout</a></li>
-                        <?php }?>
-                    </ul>
-                    </li>
-                    <li class="nav-item">
-                    <a class="nav-link disabled" aria-disabled="true">Disabled</a>
-                    </li>
-                </ul>
-                <form class="d-flex" role="search">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-                    <button class="btn btn-outline-success" type="submit">Search</button>
-                </form>
-                </div>
-            </div>
-       </nav>
-       <!-- header end -->
-        
+<body class="<?= $logged ? 'has-sidebar' : 'guest' ?>">
+<?php if ($logged): ?>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="<?= url() ?>"><span class="brand-mark"><?= icon('school', 20) ?></span><span>School<br><small>Management</small></span></a>
+    <nav>
+      <span class="nav-label">Menu</span>
+      <?php foreach ($nav as $key => [$label, $path, $ico]): ?>
+        <a class="nav-item-link <?= $active === $key ? 'active' : '' ?>" href="<?= url($path) ?>"><?= icon($ico) ?><span><?= e($label) ?></span></a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="sidebar-user">
+      <span class="avatar"><?= e(strtoupper(mb_substr($_SESSION['userName'], 0, 1))) ?></span>
+      <div><strong><?= e($_SESSION['userName']) ?></strong><small>Signed in</small></div>
+      <a href="<?= url('users/logout.php') ?>" title="Log out" aria-label="Log out"><?= icon('logout') ?></a>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<?php endif; ?>
+
+<div class="app-main">
+  <header class="topbar">
+    <?php if ($logged): ?>
+      <button class="btn btn-icon d-lg-none" id="sidebar-toggle" type="button" aria-label="Open menu"><?= icon('menu', 22) ?></button>
+      <span class="topbar-title"><?= e($pageTitle) ?></span>
+    <?php else: ?>
+      <a class="brand brand-light" href="<?= url() ?>"><span class="brand-mark"><?= icon('school', 20) ?></span><span>School Management</span></a>
+    <?php endif; ?>
+    <div class="topbar-actions">
+      <?php if ($logged): ?>
+        <span class="muted d-none d-md-inline"><?= e(date('l, d F Y')) ?></span>
+      <?php else: ?>
+        <a class="btn btn-light btn-sm" href="<?= url('users/login.php') ?>"><?= icon('login', 16) ?> Log in</a>
+        <a class="btn btn-primary btn-sm" href="<?= url('users/add.php') ?>">Register</a>
+      <?php endif; ?>
+    </div>
+  </header>
+  <main class="content">

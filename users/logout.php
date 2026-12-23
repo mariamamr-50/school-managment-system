@@ -1,10 +1,12 @@
 <?php
-session_start();
-
-//الغاء  التسجيل
-session_unset();
+require_once __DIR__ . '/../includes/init.php';
+// SEC-5: fully destroy the session, including its cookie
+$_SESSION = [];
+if (ini_get('session.use_cookies')) {
+    $p = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+}
 session_destroy();
-
-
-header('location:\school_managment\home.php');
-exit;
+session_start();
+flash('success', 'You have been signed out.');
+redirect('users/login.php');
